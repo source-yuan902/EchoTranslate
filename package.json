@@ -1,0 +1,16 @@
+{
+  "name": "echotranslate",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline Chinese-English text and voice translation with Whisper and OPUS-MT",
+  "type": "module",
+  "scripts": {
+    "models": "node download.mjs",
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2"
+  }
+}

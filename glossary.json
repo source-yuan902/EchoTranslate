@@ -1,0 +1,18 @@
+[
+  ["你好", "Hello"],
+  ["嗨", "Hi"],
+  ["你好，世界", "Hello, world"],
+  ["早上好", "Good morning"],
+  ["下午好", "Good afternoon"],
+  ["晚上好", "Good evening"],
+  ["晚安", "Good night"],
+  ["再见", "Goodbye"],
+  ["谢谢", "Thank you"],
+  ["通信工程", "Communication engineering"],
+  ["电子信息工程", "Electronic information engineering"],
+  ["数字信号处理", "Digital signal processing"],
+  ["信噪比", "Signal-to-noise ratio"],
+  ["采样率", "Sampling rate"],
+  ["傅里叶变换", "Fourier transform"],
+  ["误码率", "Bit error rate"]
+]

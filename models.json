@@ -1,0 +1,36 @@
+{
+  "opus-mt-en-zh": {
+    "revision": "046f55aec303cdee3e0318604406d4df20f1e8ea",
+    "files": {
+      "config.json": "787a84798a695a75720fa01ad2881c8d193c45f2",
+      "generation_config.json": "015c3e06e8eac3e32e2078ba3140f246e754ae7b",
+      "onnx/decoder_model_merged_quantized.onnx": "023be4f841f4c47cd65fffcbaa81c0d99d7f7e0138f7ba0e03fa220a4e688aff",
+      "onnx/encoder_model_quantized.onnx": "d3b7912bf6a9bd27e4c074c2df91d4ff3d5b4bc5f7f6c8d7cc9c805c98fbafee",
+      "tokenizer.json": "7106ca5b95c748f039dd9adcc13c7542b997762d",
+      "tokenizer_config.json": "5d963ba4e41e1f0926f052dd3d04678d0819f027"
+    }
+  },
+  "opus-mt-zh-en": {
+    "revision": "39d480d52a9ea3065a1f117adfe4dbc55de10e6f",
+    "files": {
+      "config.json": "dcd3adfa622976cc4a51c68d115dc9d443d3cbd0",
+      "generation_config.json": "11cf47bfd6c2e512bf7ab5d58d49ab109732647a",
+      "onnx/decoder_model_merged_quantized.onnx": "c6b7f04ff1ba0fbd1bf6852599b4c0cad6fe512d57cd887f44ef36cf705424cb",
+      "onnx/encoder_model_quantized.onnx": "84d5e171b626bc8b6b220d022ac58696e9528c25deeacca62b5cbf4364547a99",
+      "tokenizer.json": "545ab64f6d0ae9bbbb0c8899f04e1ae4f805fc87",
+      "tokenizer_config.json": "9bae5b64c3a664f32d2aac60cbde97fc9e78a5ef"
+    }
+  },
+  "whisper-tiny": {
+    "revision": "5332fcc35e32a33b86612b9a57a89be7906102b1",
+    "files": {
+      "config.json": "dea913aa8ec7d53db029e97c97a766d534c8da04",
+      "generation_config.json": "72e54ad7340e05287aa731f9d8556b5368be3fe0",
+      "onnx/decoder_model_merged_quantized.onnx": "6c0c125986b007d2e3734bec84c18bda0152071b90b87fadac6d7764499927a0",
+      "onnx/encoder_model_quantized.onnx": "fd9d995b9dcb0520f0dbf6cf68651af639fc385f594d9d876e69ca2802dc438e",
+      "preprocessor_config.json": "91876762a536a746d268353c5cba57286e76b058",
+      "tokenizer.json": "1e95340ff836fad1b5932e800fb7b8c5e6d78a74",
+      "tokenizer_config.json": "d13b786c04765fb1a06492b53587752cd67665ea"
+    }
+  }
+}
