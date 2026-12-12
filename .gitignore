@@ -1,0 +1,14 @@
+node_modules/
+models/
+*.log
+.env*
+*.wav
+*.mp3
+*.webm
+*.m4a
+*.tmp
+*.local.*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
