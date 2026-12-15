@@ -1,3 +1,4 @@
+import { setupProvider } from './provider.js';
 import { setupImageTranslation } from './image.js';
 
 const $ = (id) => document.getElementById(id);
@@ -8,6 +9,7 @@ const input = $('input'),
 const record = $('record'),
   action = $('translate');
 const recent = [];
+const engine = setupProvider(() => update());
 let busy = false;
 let manual = false;
 let recorder;
@@ -75,7 +77,7 @@ function lock(value) {
   busy = value;
   input.readOnly = value;
   for (const control of document.querySelectorAll(
-    'select, .examples button, #list button, #translate, #record, #switch, #clear, #imageButton'
+    'select, .examples button, #list button, #translate, #record, #switch, #clear, #imageButton, #providerButton'
   )) {
     control.disabled = value;
   }
@@ -84,8 +86,14 @@ function lock(value) {
 async function request(endpoint, body) {
   let response;
   try {
-    const query = endpoint === 'ocr' ? '' : '?lang=' + from.value;
-    response = await fetch('/api/' + endpoint + query, { method: 'POST', body });
+    const query = new URLSearchParams();
+    if (endpoint !== 'ocr') query.set('lang', from.value);
+    const headers = {};
+    if (endpoint === 'translate') {
+      query.set('provider', engine.id);
+      headers['X-EchoTranslate'] = 'translate';
+    }
+    response = await fetch('/api/' + endpoint + '?' + query, { method: 'POST', headers, body });
   } catch {
     throw new Error('无法连接本机服务，请双击 start.cmd 后刷新。');
   }
@@ -103,12 +111,14 @@ function renderHistory() {
       right = document.createElement('span');
     left.textContent = item.source;
     right.textContent = item.target;
-    button.append(left, action.querySelector('svg').cloneNode(true), right);
+    const badge = document.createElement('small');
+    badge.textContent = item.provider;
+    button.append(left, action.querySelector('svg').cloneNode(true), right, badge);
     button.onclick = () => {
       manual = false;
       input.value = item.source;
       setLanguage(item.lang);
-      update(item.target);
+      update(item.target, '来自' + item.provider);
       input.focus();
     };
     $('list').append(button);
@@ -130,8 +140,8 @@ async function translate() {
   try {
     const target = await request('translate', source);
     if (!target) throw new Error('没有生成译文，请检查输入语言。');
-    update(target);
-    recent.unshift({ source, target, lang: from.value });
+    update(target, engine.name);
+    recent.unshift({ source, target, lang: from.value, provider: engine.name });
     recent.length = Math.min(recent.length, 5);
     renderHistory();
   } catch (err) {
@@ -141,13 +151,19 @@ async function translate() {
   }
 }
 action.onclick = translate;
+// 在线模式先让用户核对识别结果，只有主动翻译才会发出收费请求。
+function reviewOrTranslate() {
+  if (engine.id === 'local') return translate();
+  update('', '请核对原文后再翻译');
+  input.focus();
+}
 setupImageTranslation({
   recognize: (file) => request('ocr', file),
   onTranslate(text) {
     manual = false;
     input.value = text;
     input.oninput();
-    translate();
+    reviewOrTranslate();
   },
 });
 input.onkeydown = (event) => {
@@ -161,7 +177,7 @@ for (const example of document.querySelectorAll('.examples button')) {
     manual = false;
     input.value = example.textContent;
     input.oninput();
-    translate();
+    reviewOrTranslate();
   };
 }
 
@@ -185,8 +201,9 @@ async function recognize(blob) {
     const transcript = await request('transcribe', samples);
     if (transcript.length > 500) throw new Error('识别文字过长，请分段录制。');
     input.value = transcript;
-    manual = true;
-    await translate();
+    // 录音按选定语言识别。之后重新输入文字时，恢复自动判断方向。
+    manual = false;
+    await reviewOrTranslate();
   } catch (err) {
     showError(err.name === 'EncodingError' ? '录音无法读取，请重新录制一句完整的话。' : err.message);
   } finally {

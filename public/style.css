@@ -56,7 +56,7 @@ nav,
 .heading,
 .examples,
 .examples span,
-.online,
+#providerButton,
 h2,
 footer,
 label,
@@ -108,12 +108,15 @@ nav {
   gap: 11px;
   margin-right: auto;
 }
-.online {
-  font-size: 13px;
+#providerButton {
+  font-size: 14px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
   color: #467469;
   gap: 8px;
 }
-.online:before {
+#providerButton:before {
   content: '';
   width: 7px;
   height: 7px;
@@ -121,6 +124,43 @@ nav {
   border-radius: 50%;
   box-shadow: 0 0 0 4px #e2f7f1;
 }
+#providerButton svg { width: 15px; height: 15px; }
+#providerButton.cloud { color: var(--blue); background: #f3f5ff; }
+#providerButton.cloud:before { background: var(--blue); box-shadow: 0 0 0 4px #e5eaff; }
+#cloudNotice {
+  margin: 0 0 14px;
+  color: #664814;
+  font-size: 14px;
+  background: #fff8e7;
+  border: 1px solid #efdeb7;
+  border-radius: 12px;
+  padding: 10px 16px;
+}
+#engines { display: grid; gap: 10px; margin: 20px 0; }
+#engines label {
+  border: 1px solid var(--line);
+  padding: 12px 14px;
+  cursor: pointer;
+  font-weight: 600;
+  gap: 12px;
+}
+#engines label:has(:checked) { background: #f3f5ff; border-color: #697df2; color: var(--blue); }
+#engines input { accent-color: var(--blue); width: 16px; height: 16px; margin: 0; }
+#engines small { display: block; color: var(--soft); font-weight: 400; }
+#engines em, #list small {
+  margin-left: auto;
+  background: #f0f3f8;
+  color: #57657c;
+  font: 12px/1.6 'Segoe UI','Microsoft YaHei',sans-serif;
+  border-radius: 6px;
+  padding: 3px 7px;
+}
+#engines label:first-child em, #engines .configured { background: #dff7ec; color: #186450; }
+#setupNotes { font-size: 14px; margin-bottom: 22px; }
+#setupNotes p { margin-top: 6px; }
+#setupNotes code { color: var(--dark); }
+#providerNotice { color: #4359b0; }
+#providerDialog .actions { justify-content: space-between; }
 #help {
   color: #525f77;
   font-size: 14px;
@@ -360,7 +400,7 @@ h2 {
   border-radius: 0;
   padding: 16px 24px;
   display: grid;
-  grid-template-columns: 1fr 20px 1fr;
+  grid-template-columns: 1fr 20px 1fr auto;
   gap: 20px;
   text-align: left;
   font-weight: 400;
@@ -581,9 +621,14 @@ kbd {
     padding-left: 0;
     gap: 5px;
   }
-  .online {
-    display: none;
-  }
+  #help span { display: none; }
+  #help { padding: 6px; }
+  nav { gap: 5px; }
+  .brand { font-size: clamp(15px, 4.4vw, 19px); }
+  #providerButton { font-size: 12px; padding: 6px 7px; gap: 5px; }
+  #providerDialog { padding: 18px; }
+  #list button { grid-template-columns: 1fr 16px 1fr auto; }
+  #list small { font-size: 11px; }
   .intro {
     margin: 22px 0 18px;
     min-height: 0;

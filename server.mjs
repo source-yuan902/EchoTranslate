@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { translate, transcribe } from './engine.mjs';
 import { maxImageBytes, prepareImage, recognizeImage } from './ocr.mjs';
+import { providerInfo, readKeys, translateOnline, TranslationError } from './online.mjs';
 
 const host = '127.0.0.1';
 const port = 3210;
@@ -12,6 +13,7 @@ const files = new Map([
   ['/style.css', ['style.css', 'text/css']],
   ['/app.js', ['app.js', 'text/javascript']],
   ['/image.js', ['image.js', 'text/javascript']],
+  ['/provider.js', ['provider.js', 'text/javascript']],
   ['/logo.svg', ['logo.svg', 'image/svg+xml']],
 ]);
 
@@ -32,7 +34,7 @@ async function readBody(req, limit) {
 }
 
 let busy = false;
-async function infer(req, res, path, lang) {
+async function infer(req, res, path, lang, provider) {
   const image = path === '/api/ocr';
   if (!image && !['en', 'zh'].includes(lang)) return json(res, 400, { error: '请选择中文或英语。' });
   const voice = path === '/api/transcribe';
@@ -71,6 +73,14 @@ async function infer(req, res, path, lang) {
     }
     const text = body.toString('utf8').trim();
     if (!text || text.length > 500) return json(res, 400, { error: '请输入 1 至 500 个字符。' });
+    if (provider !== 'local') {
+      // 在线请求必须来自当前页面的显式翻译操作。
+      if (req.headers.origin !== address || req.headers['x-echotranslate'] !== 'translate') {
+        return json(res, 403, { error: '请从本机翻译页面发起在线翻译。' });
+      }
+      const result = await translateOnline(provider, text, lang, await readKeys());
+      return json(res, 200, { text: result });
+    }
     return json(res, 200, { text: await translate(text, lang) });
   } finally {
     busy = false;
@@ -91,6 +101,9 @@ const server = createServer(async (req, res) => {
   }
   try {
     const { pathname, searchParams } = new URL(req.url, address);
+    if (req.method === 'GET' && pathname === '/api/providers') {
+      return json(res, 200, { providers: providerInfo(await readKeys()) });
+    }
     if (req.method === 'GET' && files.has(pathname)) {
       const [file, type] = files.get(pathname);
       const bytes = await readFile(new URL('./public/' + file, import.meta.url));
@@ -98,10 +111,11 @@ const server = createServer(async (req, res) => {
       return res.end(bytes);
     }
     if (req.method === 'POST' && ['/api/translate', '/api/transcribe', '/api/ocr'].includes(pathname)) {
-      return await infer(req, res, pathname, searchParams.get('lang'));
+      return await infer(req, res, pathname, searchParams.get('lang'), searchParams.get('provider') ?? 'local');
     }
     json(res, 404, { error: '页面不存在。' });
   } catch (error) {
+    if (error instanceof TranslationError) return json(res, error.status, { error: error.message });
     console.error('处理失败', error.name, error.code || '');
     json(res, 500, { error: '处理失败，请重新运行 start.cmd 检查模型，或尝试更短的句子。' });
   }

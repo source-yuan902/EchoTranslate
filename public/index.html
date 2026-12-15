@@ -48,10 +48,12 @@
           <img src="/logo.svg" width="37" height="37" alt="" />
           EchoTranslate
         </div>
-        <span class="online">本地运行</span>
-        <button id="help">
+        <button id="providerButton" aria-haspopup="dialog" title="切换翻译引擎">
+          <span id="providerName">本地翻译</span><svg><use href="#down" /></svg>
+        </button>
+        <button id="help" aria-label="使用指南">
           <svg><use href="#book" /></svg>
-          使用指南
+          <span>使用指南</span>
         </button>
       </nav>
     </header>
@@ -72,6 +74,7 @@
           </defs>
         </svg>
       </div>
+      <p id="cloudNotice" role="status" hidden></p>
       <section class="card" aria-label="翻译工具">
         <div class="languages">
           <label>
@@ -154,9 +157,39 @@
       </section>
       <footer>
         <svg><use href="#lock" /></svg>
-        文字、语音和图片仅在本机处理，刷新页面可清除记录
+        <span id="privacy">文字、语音和图片仅在本机处理，刷新页面可清除记录</span>
       </footer>
     </main>
+    <dialog id="providerDialog" aria-labelledby="providerTitle">
+      <div class="heading">
+        <h2 id="providerTitle">翻译引擎</h2>
+        <button id="providerClose" aria-label="关闭引擎设置"><svg><use href="#close" /></svg></button>
+      </div>
+      <p>每次打开页面都使用本地翻译。你可以随时切换。</p>
+      <div id="engines" role="radiogroup" aria-label="翻译引擎">
+        <label>
+          <input type="radio" name="engine" value="local" checked />
+          <span>本地翻译<small>OPUS-MT</small></span><em>可离线使用</em>
+        </label>
+        <label>
+          <input type="radio" name="engine" value="deepseek" />
+          <span>DeepSeek<small id="deepseekModel"></small></span><em id="deepseekState"></em>
+        </label>
+        <label>
+          <input type="radio" name="engine" value="openai" />
+          <span>OpenAI<small id="openaiModel"></small></span><em id="openaiState"></em>
+        </label>
+      </div>
+      <div id="setupNotes">
+        <strong>第一次使用在线翻译？</strong>
+        <p>双击项目里的 <code>configure.cmd</code>，把密钥填在对应的等号后面。保存文件后，点「重新检测」。</p>
+        <p id="providerNotice" role="status"></p>
+      </div>
+      <div class="actions">
+        <button class="outline" id="checkConfig">重新检测</button>
+        <button class="primary" id="applyProvider">确定</button>
+      </div>
+    </dialog>
     <dialog id="imageDialog" aria-labelledby="imageTitle">
       <div class="heading">
         <h2 id="imageTitle">
@@ -193,7 +226,7 @@
         <button class="outline" id="replaceImage">换一张</button>
         <button id="copyOcr">复制原文</button>
         <button class="primary" id="useText">
-          翻译
+          <span id="imageAction">翻译</span>
           <svg><use href="#arrow" /></svg>
         </button>
       </div>
@@ -210,15 +243,17 @@
         输入或粘贴中英文，页面根据文字判断方向。混合语言请手动选原文语言。点击「翻译」或按 Ctrl +
         Enter，每次最多 500 个字符。
       </p>
+      <h3>切换翻译引擎</h3>
+      <p>点右上角的引擎名称，在本地翻译、DeepSeek 和 OpenAI 之间切换。在线模式下，例句、语音和图片只会填入原文。请核对后再点「翻译」，服务商可能按用量收费。</p>
       <h3>语音输入</h3>
       <p>
-        先选好你要说的语言，点击「语音输入」并允许麦克风权限。说完点击「停止」就会识别并翻译，最长 30
-        秒。录音将替换原文，识别有误可以修改后重译。
+        先选好你要说的语言，点击「语音输入」并允许麦克风权限。说完点击「停止」开始识别，最长 30
+        秒。录音会替换原文，本地模式会自动翻译。
       </p>
       <h3>图片翻译</h3>
       <p>
         点击「图片翻译」选择图片，或直接拖入图片。按 Win + Shift + S 截图后，回到网页按 Ctrl +
-        V。核对识别出的文字，再点「翻译」替换原文。每次最多翻译 500 个字符。
+        V。核对识别出的文字，再点「翻译」或「填入原文」。每次最多翻译 500 个字符。
       </p>
       <h3>交换与回看</h3>
       <p>中间的双箭头能把译文放回输入框。点击最近记录可恢复内容。页面最多保留 5 条，刷新后清空。</p>

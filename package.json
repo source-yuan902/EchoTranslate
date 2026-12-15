@@ -1,8 +1,8 @@
 {
   "name": "echotranslate",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
-  "description": "Offline Chinese-English translation for text, speech and screenshots with OPUS-MT, Whisper and Tesseract",
+  "description": "Chinese-English text, voice and screenshot translator with offline models and optional DeepSeek and OpenAI APIs",
   "type": "module",
   "scripts": {
     "models": "node download.mjs",

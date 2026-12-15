@@ -2,6 +2,7 @@ node_modules/
 models/
 *.log
 .env*
+!.env.example
 *.wav
 *.mp3
 *.webm
