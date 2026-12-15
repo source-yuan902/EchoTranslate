@@ -171,18 +171,10 @@
           <input type="radio" name="engine" value="local" checked />
           <span>本地翻译<small>OPUS-MT</small></span><em>可离线使用</em>
         </label>
-        <label>
-          <input type="radio" name="engine" value="deepseek" />
-          <span>DeepSeek<small id="deepseekModel"></small></span><em id="deepseekState"></em>
-        </label>
-        <label>
-          <input type="radio" name="engine" value="openai" />
-          <span>OpenAI<small id="openaiModel"></small></span><em id="openaiState"></em>
-        </label>
       </div>
       <div id="setupNotes">
-        <strong>第一次使用在线翻译？</strong>
-        <p>双击项目里的 <code>configure.cmd</code>，把密钥填在对应的等号后面。保存文件后，点「重新检测」。</p>
+        <strong>添加或管理在线服务</strong>
+        <p>双击项目里的 <code>configure.cmd</code>，选择预设或自定义接口。加密保存后，点「重新检测」。</p>
         <p id="providerNotice" role="status"></p>
       </div>
       <div class="actions">
@@ -244,7 +236,7 @@
         Enter，每次最多 500 个字符。
       </p>
       <h3>切换翻译引擎</h3>
-      <p>点右上角的引擎名称，在本地翻译、DeepSeek 和 OpenAI 之间切换。在线模式下，例句、语音和图片只会填入原文。请核对后再点「翻译」，服务商可能按用量收费。</p>
+      <p>点右上角的引擎名称，在本地翻译和已配置的服务之间切换。在线模式下，例句、语音和图片只会填入原文。请核对后再点「翻译」，服务商可能按用量收费。</p>
       <h3>语音输入</h3>
       <p>
         先选好你要说的语言，点击「语音输入」并允许麦克风权限。说完点击「停止」开始识别，最长 30

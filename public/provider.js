@@ -3,30 +3,54 @@ const $ = (id) => document.getElementById(id);
 export function setupProvider(onChange) {
   const engine = { id: 'local', name: '本地翻译' };
   const dialog = $('providerDialog');
-  const buttons = [...dialog.querySelectorAll('input[name=engine]')];
+  const engines = $('engines');
   const localNotice = $('privacy').textContent;
   let providers = [];
   let checking = false;
   let problem = '';
 
   function selection() {
-    return buttons.find((button) => button.checked).value;
+    return engines.querySelector('input:checked')?.value || 'local';
   }
 
   function refresh() {
     const id = selection();
     const selected = providers.find((item) => item.id === id);
-    $('applyProvider').disabled = id !== 'local' && (checking || !selected?.configured);
+    $('applyProvider').disabled = checking || (id !== 'local' && !selected?.configured);
     $('checkConfig').disabled = checking;
     $('providerNotice').textContent =
       problem ||
       (checking
         ? '正在读取本机配置…'
         : !selected
-          ? '检测只检查密钥是否已填写，不会向服务商发送请求。'
+          ? '检测仅在本机进行，不会调用付费接口。'
           : !selected.configured
-            ? '请填写 ' + selected.name + ' 的 API 密钥。'
+            ? '请双击 configure.cmd 配置 ' + selected.name + ' 的 API 密钥。'
             : '点击翻译时会将原文发送至 ' + selected.name + '，可能产生 API 费用。');
+  }
+
+  function render(selected) {
+    engines.replaceChildren(engines.firstElementChild);
+    const local = engines.querySelector('input');
+    local.checked = true;
+    for (const info of providers) {
+      const row = document.createElement('label');
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = 'engine';
+      radio.value = info.id;
+      const name = document.createElement('span');
+      name.textContent = info.name;
+      const detail = document.createElement('small');
+      detail.textContent = info.model + (info.name === info.host ? '' : ' · ' + info.host);
+      name.append(detail);
+      const state = document.createElement('em');
+      state.textContent = info.configured ? '已配置' : '未配置';
+      state.classList.toggle('configured', info.configured);
+      row.append(radio, name, state);
+      engines.append(row);
+      if (selected === info.id) radio.checked = true;
+    }
   }
 
   async function check() {
@@ -41,32 +65,26 @@ export function setupProvider(onChange) {
       providers = data.providers;
     } catch {
       providers = [];
-      problem = '读取配置失败，请检查 .env 和启动窗口。仍可使用本地翻译。';
+      problem = '读取配置失败，请检查 Windows 账户和启动窗口。仍可使用本地翻译。';
     } finally {
       checking = false;
-      for (const id of ['deepseek', 'openai']) {
-        const info = providers.find((item) => item.id === id);
-        $(id + 'Model').textContent = info?.model || '';
-        const state = $(id + 'State');
-        state.textContent = !info ? '未检测' : info.configured ? '已填写密钥' : '未配置';
-        state.classList.toggle('configured', !!info?.configured);
-      }
+      render(selection());
       refresh();
     }
   }
 
   $('providerButton').onclick = () => {
-    buttons.find((button) => button.value === engine.id).checked = true;
+    render(engine.id);
     dialog.showModal();
     check();
   };
   $('providerClose').onclick = () => dialog.close();
   $('engines').onchange = refresh;
-  $('checkConfig').onclick = check;
+  $('checkConfig').onclick = () => check();
   $('applyProvider').onclick = () => {
     dialog.close();
     const id = selection();
-    if (id === engine.id) return;
+
     const online = id !== 'local';
     engine.id = id;
     engine.name = online ? providers.find((item) => item.id === id).name : '本地翻译';

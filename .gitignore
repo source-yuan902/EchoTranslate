@@ -2,7 +2,9 @@ node_modules/
 models/
 *.log
 .env*
-!.env.example
+*.dpapi
+*.pem
+*.key
 *.wav
 *.mp3
 *.webm

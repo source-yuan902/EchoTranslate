@@ -3,7 +3,9 @@ import { readFile } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { translate, transcribe } from './engine.mjs';
 import { maxImageBytes, prepareImage, recognizeImage } from './ocr.mjs';
-import { providerInfo, readKeys, translateOnline, TranslationError } from './online.mjs';
+import { loadProfiles } from './vault.mjs';
+import { providerInfo } from './profiles.mjs';
+import { translateOnline, TranslationError } from './online.mjs';
 
 const host = '127.0.0.1';
 const port = 3210;
@@ -31,6 +33,14 @@ async function readBody(req, limit) {
     if (size <= limit) chunks.push(chunk);
   }
   return size > limit ? null : Buffer.concat(chunks);
+}
+
+async function readProfiles() {
+  try {
+    return await loadProfiles();
+  } catch {
+    throw new TranslationError(500, '无法解密配置，请检查 Windows 账户或使用本地翻译。');
+  }
 }
 
 let busy = false;
@@ -78,7 +88,7 @@ async function infer(req, res, path, lang, provider) {
       if (req.headers.origin !== address || req.headers['x-echotranslate'] !== 'translate') {
         return json(res, 403, { error: '请从本机翻译页面发起在线翻译。' });
       }
-      const result = await translateOnline(provider, text, lang, await readKeys());
+      const result = await translateOnline(provider, text, lang, await readProfiles());
       return json(res, 200, { text: result });
     }
     return json(res, 200, { text: await translate(text, lang) });
@@ -102,7 +112,7 @@ const server = createServer(async (req, res) => {
   try {
     const { pathname, searchParams } = new URL(req.url, address);
     if (req.method === 'GET' && pathname === '/api/providers') {
-      return json(res, 200, { providers: providerInfo(await readKeys()) });
+      return json(res, 200, { providers: providerInfo(await readProfiles()) });
     }
     if (req.method === 'GET' && files.has(pathname)) {
       const [file, type] = files.get(pathname);
@@ -111,12 +121,18 @@ const server = createServer(async (req, res) => {
       return res.end(bytes);
     }
     if (req.method === 'POST' && ['/api/translate', '/api/transcribe', '/api/ocr'].includes(pathname)) {
-      return await infer(req, res, pathname, searchParams.get('lang'), searchParams.get('provider') ?? 'local');
+      return await infer(
+        req,
+        res,
+        pathname,
+        searchParams.get('lang'),
+        searchParams.get('provider') ?? 'local'
+      );
     }
     json(res, 404, { error: '页面不存在。' });
   } catch (error) {
     if (error instanceof TranslationError) return json(res, error.status, { error: error.message });
-    console.error('处理失败', error.name, error.code || '');
+    console.error('处理失败');
     json(res, 500, { error: '处理失败，请重新运行 start.cmd 检查模型，或尝试更短的句子。' });
   }
 });

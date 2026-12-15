@@ -136,7 +136,10 @@ nav {
   border-radius: 12px;
   padding: 10px 16px;
 }
-#engines { display: grid; gap: 10px; margin: 20px 0; }
+#engines { display: grid; gap: 10px; margin: 20px 0; max-height: 42vh; overflow: auto; }
+#engines span, #cloudNotice, #list small, #providerNotice { overflow-wrap: anywhere; min-width: 0; }
+#engines input, #engines em { flex-shrink: 0; }
+#providerName { max-width: min(23vw, 190px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #engines label {
   border: 1px solid var(--line);
   padding: 12px 14px;

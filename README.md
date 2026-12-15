@@ -2,7 +2,7 @@
 
 EchoTranslate 是一款在 Windows 上运行的中英翻译工具。你可以直接输入文字、对着麦克风说话，也可以从论文或数据手册里截一段图，核对识别结果后再翻译。
 
-**默认在本机翻译，无需 API 密钥。** 首次安装完成后，断网也能使用。v1.2 新增了 DeepSeek 和 OpenAI 两个选项，方便你用同一段原文对比不同模型的译法。
+**默认在本机翻译，无需 API 密钥。** 首次安装完成后，断网也能使用。如果你已经有 API 密钥，v1.3 可以接入 DeepSeek、OpenAI、硅基流动、Claude、Gemini 以及使用相同接口的其他平台。
 
 ![EchoTranslate 主界面，左侧输入中文，右侧显示英文译文](docs/preview.png)
 
@@ -34,35 +34,55 @@ EchoTranslate 是一款在 Windows 上运行的中英翻译工具。你可以直
 
 </details>
 
-## 使用 DeepSeek 或 OpenAI（可选）
+## 接入在线翻译（可选）
 
-只用本地翻译可以跳过这一节。使用在线翻译需要相应服务商的 API 密钥，可能产生费用。你可以在 [DeepSeek 开放平台](https://platform.deepseek.com/api_keys) 或 [OpenAI 开发者平台](https://platform.openai.com/api-keys) 管理密钥。
+只用本地翻译可以跳过这一节。在线翻译可能产生费用，请先确认服务商的计费方式。
 
-1. 双击项目目录里的 **`configure.cmd`**。程序会用记事本打开本机的 `.env` 文件，首次使用时会自动创建它。
-2. 把密钥粘贴到对应的等号后面，按 **Ctrl + S** 保存。如果只用 DeepSeek，填写 `DEEPSEEK_API_KEY`，把 `OPENAI_API_KEY` 留空即可。
+**从 v1.2 升级**　关闭旧的启动窗口，在原项目目录双击 `configure.cmd`。程序会把原来 `.env` 里的 DeepSeek 和 OpenAI 密钥加密保存，验证能正常解密后清空对应的明文字段。看到已迁移的提示后，关闭配置窗口，重新运行 `start.cmd` 即可。用过系统环境变量的用户需要在新窗口里重新配置。
 
-   ```dotenv
-   DEEPSEEK_API_KEY=
-   OPENAI_API_KEY=
-   ```
+### 添加服务
 
-3. 回到翻译页面，点击右上角的「本地翻译」，选择 DeepSeek 或 OpenAI。若仍显示「未配置」，点击「重新检测」。看到「已填写密钥」后点击「确定」。
-4. 输入 `The sampling rate is 16 kHz.`，点击「翻译」。检查译文是否保留了 `16 kHz`，再看看译文下方显示的是哪家服务。
+1. 双击 **`configure.cmd`**。在「添加或更新服务」下选择一个预设，或按服务商文档选择自定义接口。
+2. 核对基础地址和模型 ID。DeepSeek 和 OpenAI 已填好默认值，其他平台请填写你的账户能用的模型 ID。
+3. 在最下面的密钥框里粘贴该平台的 API 密钥，点击「加密保存」。确认域名属于你信任的服务商，再点确定。每个平台使用独立的密钥。
+4. 回到翻译页面，点击右上角的「本地翻译」，再点「重新检测」。选中已配置的服务，点击「确定」。
+5. 输入 `The sampling rate is 16 kHz.`，点击「翻译」。检查译文是否保留了 `16 kHz`，再看译文下方显示的服务名称。
 
-「重新检测」只检查密钥是否已填写。**第一次翻译成功，才能确认密钥可用。** 如需切回本地翻译，点右上角的引擎名称，或直接刷新页面。
+「重新检测」只读取本机配置，第一次翻译成功才能确认密钥可用。刷新网页会恢复本地翻译，保留已保存的服务。
 
 <details>
-<summary>查看引擎设置窗口</summary>
+<summary>查看配置窗口和引擎列表</summary>
 
-![翻译引擎设置窗口，支持本地翻译、DeepSeek 和 OpenAI](docs/engines.png)
+![Windows 密钥配置窗口，地址及模型均为示例](docs/settings.png)
+
+![翻译引擎列表，包含本地翻译和已添加的在线服务](docs/engines.png)
 
 </details>
+
+### 找不到自己的平台？
+
+看服务商文档里的请求路径。例如文档写的是 `https://api.example.org/v1/chat/completions`，就选「自定义 · OpenAI Chat Completions」，基础地址填 `https://api.example.org/v1`。这是示例域名，请换成你的服务商提供的地址。
+
+| 文档中的路径结尾 | 选择的接口 | 密钥的传递方式 |
+| --- | --- | --- |
+| `/chat/completions` | OpenAI Chat Completions | Bearer |
+| `/responses` | OpenAI Responses | Bearer |
+| `/messages` | Claude Messages | `x-api-key` |
+| `/models/模型名:generateContent` | Gemini generateContent | `x-goog-api-key` |
+
+请保留基础地址中的版本号和平台专用路径。Gemini 的模型 ID 不含 `models/`。目前支持 HTTPS 和非流式文本响应。需要 OAuth、专有签名、自定义请求头或其他返回格式的平台还需要单独适配。
 
 ## 哪些内容会发送到网上？
 
 - **本地翻译**使用 OPUS-MT 和[中英术语表](glossary.json)。文字、录音和图片都在你的电脑上处理。
 - **在线翻译**时，语音和图片仍在本机识别。例句和识别结果会先填入原文框，只有点击主界面的「翻译」或按 **Ctrl + Enter**，程序才会把本次原文和翻译要求发给所选服务商。录音、图片、术语表和历史记录不会随请求发送。
-- 最近 5 条翻译仅保存在当前页面，刷新后清空。密钥保存在本机的 `.env` 文件中，刷新不会清除它。项目已将该文件排除在 Git 跟踪范围外。请勿分享 `.env`、含有密钥的截图或填写过密钥的项目压缩包。
+- 最近 5 条翻译仅保存在当前页面，刷新后清空。网页可以看到服务域名、模型和配置状态，无法通过配置接口读出密钥。
+
+## 密钥存在哪里？
+
+程序使用 Windows 当前账户加密配置，文件在 `%LOCALAPPDATA%\EchoTranslate\profiles.dpapi`，位于项目目录之外。密钥只在请求对应服务时用于认证。请核对服务域名，尤其是使用第三方中转服务时。
+
+双击 `configure.cmd` 可以删除配置或重新填写密钥。删除本机配置后，原密钥在服务商处仍可能有效。如果怀疑泄露，请及时到服务商后台撤销密钥。加密可以降低文件被复制后直接泄露密钥的风险，无法防住已经控制当前 Windows 账户的程序。请勿分享旧版 `.env`、个人配置或含密钥的截图。
 
 ## 常见问题
 
