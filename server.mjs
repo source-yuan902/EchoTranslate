@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { translate, transcribe } from './engine.mjs';
+import { maxImageBytes, prepareImage, recognizeImage } from './ocr.mjs';
 
 const host = '127.0.0.1';
 const port = 3210;
@@ -10,6 +11,7 @@ const files = new Map([
   ['/', ['index.html', 'text/html']],
   ['/style.css', ['style.css', 'text/css']],
   ['/app.js', ['app.js', 'text/javascript']],
+  ['/image.js', ['image.js', 'text/javascript']],
   ['/logo.svg', ['logo.svg', 'image/svg+xml']],
 ]);
 
@@ -18,27 +20,41 @@ function json(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
-// 短语音直接在内存中处理，不写入硬盘。
+// 语音和图片只在内存中处理，不写入硬盘。
 async function readBody(req, limit) {
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > limit) return null;
-    chunks.push(chunk);
+    if (size <= limit) chunks.push(chunk);
   }
-  return Buffer.concat(chunks);
+  return size > limit ? null : Buffer.concat(chunks);
 }
 
 let busy = false;
 async function infer(req, res, path, lang) {
-  if (!['en', 'zh'].includes(lang)) return json(res, 400, { error: '请选择中文或英语。' });
+  const image = path === '/api/ocr';
+  if (!image && !['en', 'zh'].includes(lang)) return json(res, 400, { error: '请选择中文或英语。' });
   const voice = path === '/api/transcribe';
-  const body = await readBody(req, voice ? 16000 * 4 * 30 : 3000);
-  if (!body) return json(res, 413, { error: '内容太长，请分段输入。' });
+  const body = await readBody(req, image ? maxImageBytes : voice ? 16000 * 4 * 30 : 3000);
+  if (!body)
+    return json(res, 413, { error: image ? '图片不能超过 10 MB。' : '内容太长，请分段输入。' });
   if (busy) return json(res, 429, { error: '另一个任务正在运行，请稍后重试。' });
   busy = true;
   try {
+    if (image) {
+      let png;
+      try {
+        png = await prepareImage(body);
+      } catch {
+        return json(res, 400, {
+          error: '无法读取图片，请换用 2400 万像素以内的 PNG、JPG 或 WebP 静态图片。',
+        });
+      }
+      const text = await recognizeImage(png);
+      if (!text) return json(res, 422, { error: '没有识别出文字，请截取清晰的文字区域后重试。' });
+      return json(res, 200, { text });
+    }
     if (voice) {
       if (body.length % 4 || body.length < 16000 * 4 * 0.35) {
         return json(res, 400, { error: '录音太短，请说完一句话再停止。' });
@@ -65,7 +81,7 @@ const server = createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; frame-ancestors 'none'; object-src 'none'"
+    "default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; object-src 'none'"
   );
   if (
     req.headers.host !== host + ':' + port ||
@@ -81,7 +97,7 @@ const server = createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': type + '; charset=utf-8' });
       return res.end(bytes);
     }
-    if (req.method === 'POST' && ['/api/translate', '/api/transcribe'].includes(pathname)) {
+    if (req.method === 'POST' && ['/api/translate', '/api/transcribe', '/api/ocr'].includes(pathname)) {
       return await infer(req, res, pathname, searchParams.get('lang'));
     }
     json(res, 404, { error: '页面不存在。' });

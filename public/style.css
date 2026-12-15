@@ -263,7 +263,9 @@ textarea::placeholder,
   background: #fff;
   color: #41506a;
 }
-#record svg {
+#record svg,
+#imageButton svg,
+#imageTitle svg {
   color: var(--blue);
 }
 #record.recording,
@@ -396,6 +398,149 @@ h3 {
 dialog p {
   color: var(--soft);
   font-size: 14px;
+}
+#imageDialog {
+  width: min(620px, 94%);
+  max-height: 92vh;
+}
+#imageTitle svg {
+  width: 24px;
+  height: 24px;
+}
+#dropArea,
+.preview {
+  width: 100%;
+  margin: 18px 0;
+  border-radius: 14px;
+  background: #f6f8ff;
+  border: 1px solid var(--line);
+}
+#dropArea {
+  border: 1.5px dashed #9cafff;
+  flex-direction: column;
+  padding: 36px 8px;
+}
+#dropArea svg {
+  width: 40px;
+  height: 40px;
+  stroke-width: 1.45;
+  color: var(--blue);
+  margin-bottom: 6px;
+}
+#dropArea span,
+#imageCount {
+  color: var(--soft);
+  font-size: 13px;
+}
+#shotHint {
+  text-align: center;
+}
+kbd {
+  font:
+    500 13px 'Segoe UI',
+    sans-serif;
+  padding: 2px 5px;
+  background: #f6f8fd;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.preview {
+  overflow: auto;
+  max-height: 26vh;
+  padding: 12px;
+}
+.preview img {
+  display: block;
+  margin: auto;
+  max-width: 100%;
+}
+#review label {
+  font-weight: 600;
+  pointer-events: none;
+}
+#recognized {
+  padding: 12px 14px;
+  height: clamp(110px, 16vh, 170px);
+  font-size: 17px;
+  border-radius: 10px;
+  border: 1px solid #d7deed;
+  resize: vertical;
+}
+#recognized:focus {
+  border-color: var(--blue);
+}
+#imageStatus:not(:empty) {
+  margin-top: 12px;
+}
+#imageStatus.warning {
+  color: #af2943;
+}
+#imageActions {
+  margin-top: 22px;
+}
+#useText {
+  margin-left: auto;
+}
+.dragging .card,
+.dragging #imageDialog {
+  outline: 3px dashed var(--blue);
+  outline-offset: 4px;
+}
+@media (min-width: 721px) and (max-width: 1030px), (max-width: 540px) {
+  .pane .actions {
+    gap: 8px;
+  }
+  .pane .actions button {
+    padding: 0 10px;
+    gap: 5px;
+  }
+  .pane .actions .primary {
+    min-width: 78px;
+  }
+  .pane .actions #count {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
+@media (min-width: 721px) and (max-width: 923px), (max-width: 445px) {
+  .pane .actions {
+    flex-wrap: wrap;
+  }
+  .pane .actions #count {
+    width: 100%;
+    text-align: right;
+    order: -1;
+  }
+  .pane .actions #translate {
+    margin-left: auto;
+  }
+  #imageDialog {
+    padding: 18px;
+  }
+  #imageActions {
+    gap: 6px;
+  }
+  #imageActions button {
+    padding: 0 9px;
+  }
+  #useText {
+    min-width: 78px;
+    gap: 6px;
+  }
+}
+@media (max-width: 356px) {
+  .pane .actions button {
+    padding: 0 7px;
+    font-size: 13px;
+  }
+  .pane .actions #translate {
+    min-width: 58px;
+  }
+  #translate svg,
+  #useText svg {
+    display: none;
+  }
 }
 @media (max-width: 840px) {
   .pane {

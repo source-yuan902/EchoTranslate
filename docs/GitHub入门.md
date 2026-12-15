@@ -108,11 +108,11 @@ git push -u origin main
 
 ```text
 [
-  ["天线", "Antenna"],
+  ["带宽", "Bandwidth"],
   ["你好", "Hello"],
 ```
 
-保留后面所有原有内容，保存文件并重启翻译器。输入「天线」检查译文。用下面的命令检查修改和测试结果。
+保留后面所有原有内容，保存文件并重启翻译器。输入「带宽」检查译文。所有词条都要在最外层的方括号内，最后一条后面不要加逗号。用下面的命令检查修改和测试结果。
 
 ```powershell
 git status
@@ -125,12 +125,12 @@ npm.cmd test
 ```powershell
 git add glossary.json
 git diff --cached
-git commit -m "为中英词表添加天线术语"
+git commit -m "为中英词表添加带宽术语"
 git push
 git log --oneline -2
 ```
 
-如果屏幕进入长文本浏览模式，按 `q` 返回。到 GitHub 仓库页面点 **Commits**，现在应该能看到两个版本。点开第二个提交，看看 GitHub 如何标出你新增的那一行。
+如果屏幕进入长文本浏览模式，按 `q` 返回。到 GitHub 仓库页面点 **Commits**，点开最新的提交，看看 GitHub 如何标出你新增的那一行。
 
 ## 7　以后换电脑或开发新功能
 

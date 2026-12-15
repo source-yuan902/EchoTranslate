@@ -6,7 +6,7 @@
     <title>EchoTranslate · 中英翻译</title>
     <link rel="icon" href="/logo.svg" />
     <link rel="stylesheet" href="/style.css" />
-    <script src="/app.js" defer></script>
+    <script type="module" src="/app.js"></script>
   </head>
   <body>
     <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -16,6 +16,11 @@
       <symbol id="mic" viewBox="0 0 24 24">
         <rect x="9" y="2" width="6" height="13" rx="3" />
         <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3" />
+      </symbol>
+      <symbol id="picture" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="3" />
+        <circle cx="9" cy="9" r="1.6" />
+        <path d="m4 18 5-5 3 3 5-6 4 5" />
       </symbol>
       <symbol id="swap" viewBox="0 0 24 24"><path d="M3 8h17l-4-4m5 12H4l4 4" /></symbol>
       <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" /></symbol>
@@ -54,7 +59,7 @@
       <div class="intro">
         <div>
           <h1>中英翻译</h1>
-          <p>输入文字或说一句话，在本机完成翻译。</p>
+          <p>输入文字、说一句话，或直接粘贴截图。</p>
         </div>
         <svg id="wave" viewBox="0 0 500 114" aria-hidden="true">
           <defs>
@@ -92,7 +97,7 @@
             <textarea
               id="input"
               aria-label="原文"
-              placeholder="输入要翻译的内容…"
+              placeholder="输入文字，或按 Ctrl + V 粘贴截图…"
               maxlength="500"
               spellcheck="false"
             ></textarea>
@@ -103,6 +108,10 @@
               <button id="record" class="outline">
                 <svg><use href="#mic" /></svg>
                 <span>语音输入</span>
+              </button>
+              <button id="imageButton" class="outline" title="选择图片、拖入文件或粘贴截图">
+                <svg><use href="#picture" /></svg>
+                <span>图片翻译</span>
               </button>
               <span id="count">0 / 500</span>
               <button id="translate" title="Ctrl + Enter 翻译" class="primary">
@@ -145,9 +154,50 @@
       </section>
       <footer>
         <svg><use href="#lock" /></svg>
-        文字和语音仅在本机处理，刷新页面即可清除记录
+        文字、语音和图片仅在本机处理，刷新页面可清除记录
       </footer>
     </main>
+    <dialog id="imageDialog" aria-labelledby="imageTitle">
+      <div class="heading">
+        <h2 id="imageTitle">
+          <svg><use href="#picture" /></svg>
+          图片翻译
+        </h2>
+        <button id="imageClose" aria-label="关闭图片翻译">
+          <svg><use href="#close" /></svg>
+        </button>
+      </div>
+      <input id="filePicker" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+      <button id="dropArea">
+        <svg><use href="#picture" /></svg>
+        <strong>选择图片，或拖放到这里</strong>
+        <span>PNG、JPG 或 WebP，最大 10 MB</span>
+      </button>
+      <p id="shotHint">
+        按
+        <kbd>Win + Shift + S</kbd>
+        截图，回到这里按
+        <kbd>Ctrl + V</kbd>
+        粘贴。
+      </p>
+      <div id="review" hidden>
+        <div class="preview"><img id="imagePreview" alt="待识别的图片" /></div>
+        <div class="heading">
+          <label for="recognized">识别结果</label>
+          <span id="imageCount"></span>
+        </div>
+        <textarea id="recognized" placeholder="识别后可以直接修改文字" spellcheck="false"></textarea>
+      </div>
+      <p id="imageStatus" role="status"></p>
+      <div class="actions" id="imageActions" hidden>
+        <button class="outline" id="replaceImage">换一张</button>
+        <button id="copyOcr">复制原文</button>
+        <button class="primary" id="useText">
+          翻译
+          <svg><use href="#arrow" /></svg>
+        </button>
+      </div>
+    </dialog>
     <dialog id="guide">
       <div class="heading">
         <h2>使用指南</h2>
@@ -164,6 +214,11 @@
       <p>
         先选好你要说的语言，点击「语音输入」并允许麦克风权限。说完点击「停止」就会识别并翻译，最长 30
         秒。录音将替换原文，识别有误可以修改后重译。
+      </p>
+      <h3>图片翻译</h3>
+      <p>
+        点击「图片翻译」选择图片，或直接拖入图片。按 Win + Shift + S 截图后，回到网页按 Ctrl +
+        V。核对识别出的文字，再点「翻译」替换原文。每次最多翻译 500 个字符。
       </p>
       <h3>交换与回看</h3>
       <p>中间的双箭头能把译文放回输入框。点击最近记录可恢复内容。页面最多保留 5 条，刷新后清空。</p>

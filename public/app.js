@@ -1,3 +1,5 @@
+import { setupImageTranslation } from './image.js';
+
 const $ = (id) => document.getElementById(id);
 const input = $('input'),
   output = $('output'),
@@ -73,7 +75,7 @@ function lock(value) {
   busy = value;
   input.readOnly = value;
   for (const control of document.querySelectorAll(
-    'select, .examples button, #list button, #translate, #record, #switch, #clear'
+    'select, .examples button, #list button, #translate, #record, #switch, #clear, #imageButton'
   )) {
     control.disabled = value;
   }
@@ -82,7 +84,8 @@ function lock(value) {
 async function request(endpoint, body) {
   let response;
   try {
-    response = await fetch('/api/' + endpoint + '?lang=' + from.value, { method: 'POST', body });
+    const query = endpoint === 'ocr' ? '' : '?lang=' + from.value;
+    response = await fetch('/api/' + endpoint + query, { method: 'POST', body });
   } catch {
     throw new Error('无法连接本机服务，请双击 start.cmd 后刷新。');
   }
@@ -138,6 +141,15 @@ async function translate() {
   }
 }
 action.onclick = translate;
+setupImageTranslation({
+  recognize: (file) => request('ocr', file),
+  onTranslate(text) {
+    manual = false;
+    input.value = text;
+    input.oninput();
+    translate();
+  },
+});
 input.onkeydown = (event) => {
   if (!busy && (event.ctrlKey || event.metaKey) && event.key === 'Enter') {
     event.preventDefault();
