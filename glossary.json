@@ -14,5 +14,8 @@
   ["信噪比", "Signal-to-noise ratio"],
   ["采样率", "Sampling rate"],
   ["傅里叶变换", "Fourier transform"],
-  ["误码率", "Bit error rate"]
+  ["误码率", "Bit error rate"],
+  ["天线", "Antenna"],
+  ["无线通信", "Wireless communication"],
+  ["载波频率", "Carrier frequency"]
 ]
