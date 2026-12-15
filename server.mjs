@@ -8,14 +8,21 @@ import { providerInfo } from './profiles.mjs';
 import { translateOnline, TranslationError } from './online.mjs';
 
 const host = '127.0.0.1';
-const port = 3210;
-const address = 'http://' + host + ':' + port;
+const desktop = process.argv.includes('--desktop');
+let address;
+const session = desktop ? process.env.ECHO_SESSION : '';
+if (desktop && !session) throw new Error('请用桌面程序启动。');
+delete process.env.ECHO_SESSION;
 const files = new Map([
   ['/', ['index.html', 'text/html']],
   ['/style.css', ['style.css', 'text/css']],
   ['/app.js', ['app.js', 'text/javascript']],
   ['/image.js', ['image.js', 'text/javascript']],
   ['/provider.js', ['provider.js', 'text/javascript']],
+  ['/live.js', ['live.js', 'text/javascript']],
+  ['/speech.js', ['speech.js', 'text/javascript']],
+  ['/voice-worklet.js', ['voice-worklet.js', 'text/javascript']],
+  ['/live.css', ['live.css', 'text/css']],
   ['/logo.svg', ['logo.svg', 'image/svg+xml']],
 ]);
 
@@ -104,7 +111,8 @@ const server = createServer(async (req, res) => {
     "default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; object-src 'none'"
   );
   if (
-    req.headers.host !== host + ':' + port ||
+    'http://' + req.headers.host !== address ||
+    (desktop && req.headers['x-echo-session'] !== session) ||
     (req.headers.origin && req.headers.origin !== address)
   ) {
     return json(res, 403, { error: '请从本机启动页面访问。' });
@@ -140,7 +148,13 @@ server.on('error', (err) => {
   console.error(err.code === 'EADDRINUSE' ? '端口已占用，请检查是否已启动 ' + address : err.message);
   process.exitCode = 1;
 });
-server.listen(port, host, () => {
+if (desktop) {
+  process.stdin.resume();
+  process.stdin.on('end', () => process.exit(0));
+}
+server.listen(desktop ? 0 : 3210, host, () => {
+  address = 'http://' + host + ':' + server.address().port;
+  if (desktop) return console.log(address);
   console.log('EchoTranslate 已启动，请用 Chrome 或 Edge 打开 ' + address + ' 。按 Ctrl+C 退出。');
   if (process.argv.includes('--open') && process.platform === 'win32') {
     execFile('rundll32.exe', ['url.dll,FileProtocolHandler', address]);

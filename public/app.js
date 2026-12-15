@@ -1,3 +1,4 @@
+import { setupLive } from './live.js';
 import { setupProvider } from './provider.js';
 import { setupImageTranslation } from './image.js';
 
@@ -9,7 +10,11 @@ const input = $('input'),
 const record = $('record'),
   action = $('translate');
 const recent = [];
-const engine = setupProvider(() => update());
+const engine = setupProvider(() => {
+  update();
+  live.refresh();
+});
+const live = setupLive(engine, request);
 let busy = false;
 let manual = false;
 let recorder;
@@ -77,17 +82,17 @@ function lock(value) {
   busy = value;
   input.readOnly = value;
   for (const control of document.querySelectorAll(
-    'select, .examples button, #list button, #translate, #record, #switch, #clear, #imageButton, #providerButton'
+    'select, .examples button, #list button, #translate, #record, #switch, #clear, #imageButton, #providerButton, #liveMode'
   )) {
     control.disabled = value;
   }
 }
 
-async function request(endpoint, body) {
+async function request(endpoint, body, lang = from.value) {
   let response;
   try {
     const query = new URLSearchParams();
-    if (endpoint !== 'ocr') query.set('lang', from.value);
+    if (endpoint !== 'ocr') query.set('lang', lang);
     const headers = {};
     if (endpoint === 'translate') {
       query.set('provider', engine.id);
@@ -95,7 +100,7 @@ async function request(endpoint, body) {
     }
     response = await fetch('/api/' + endpoint + '?' + query, { method: 'POST', headers, body });
   } catch {
-    throw new Error('无法连接本机服务，请双击 start.cmd 后刷新。');
+    throw new Error('无法连接本机服务，请重新启动 EchoTranslate。');
   }
   const data = await response.json();
   if (!response.ok) throw new Error(data.error);

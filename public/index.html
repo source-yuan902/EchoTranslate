@@ -6,6 +6,7 @@
     <title>EchoTranslate · 中英翻译</title>
     <link rel="icon" href="/logo.svg" />
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/live.css" />
     <script type="module" src="/app.js"></script>
   </head>
   <body>
@@ -13,6 +14,13 @@
       <symbol id="book" viewBox="0 0 24 24">
         <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
       </symbol>
+      <symbol id="subtitles" viewBox="0 0 24 24">
+        <rect x="2" y="4" width="20" height="16" rx="3" /><path d="M6 12h4m4 0h4M6 16h7m3 0h2"/>
+      </symbol>
+      <symbol id="textMode" viewBox="0 0 24 24">
+        <path d="M3 5h12M9 3v2m4 0c-1 6-5 10-10 12M5 9c1 2 3 4 6 6m1 6 5-12 5 12m-8-4h6"/>
+      </symbol>
+      <symbol id="pop" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><rect x="11" y="11" width="8" height="6" rx="1"/></symbol>
       <symbol id="mic" viewBox="0 0 24 24">
         <rect x="9" y="2" width="6" height="13" rx="3" />
         <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3" />
@@ -48,6 +56,10 @@
           <img src="/logo.svg" width="37" height="37" alt="" />
           EchoTranslate
         </div>
+        <div class="modes">
+          <button id="standardMode" aria-pressed="true"><svg><use href="#textMode" /></svg>常规翻译</button>
+          <button id="liveMode" aria-pressed="false"><svg><use href="#subtitles" /></svg>实时字幕</button>
+        </div>
         <button id="providerButton" aria-haspopup="dialog" title="切换翻译引擎">
           <span id="providerName">本地翻译</span><svg><use href="#down" /></svg>
         </button>
@@ -57,7 +69,7 @@
         </button>
       </nav>
     </header>
-    <main class="wrap">
+    <main class="wrap" id="standard">
       <div class="intro">
         <div>
           <h1>中英翻译</h1>
@@ -160,6 +172,46 @@
         <span id="privacy">文字、语音和图片仅在本机处理，刷新页面可清除记录</span>
       </footer>
     </main>
+    <main id="live" class="wrap" hidden>
+      <div class="liveHeading">
+        <div><h1>实时字幕</h1><p>边听边译，停顿时自动分句。</p></div>
+        <button id="float" class="outline" hidden><svg><use href="#pop" /></svg>悬浮字幕</button>
+      </div>
+      <section class="card liveCard">
+        <div class="liveControls actions">
+          <label><select id="sourceDevice" aria-label="音频来源"><option value="mic">麦克风</option></select><svg><use href="#down" /></svg></label>
+          <label><select id="speechLang" aria-label="讲话语言与翻译方向"><option value="zh">中文 → 英语</option><option value="en">英语 → 中文</option></select><svg><use href="#down" /></svg></label>
+          <button id="listen" class="primary"><svg><use href="#mic" /></svg><span>开始字幕</span></button>
+        </div>
+        <div class="stage">
+          <div class="stageBar">
+            <i id="lamp"></i><span id="liveStatus" role="status">准备就绪</span>
+            <canvas id="levels" width="220" height="56" aria-hidden="true"></canvas>
+            <time id="elapsed">00:00</time>
+            <button id="smallStop" hidden>停止</button>
+            <button id="expand" hidden>还原</button>
+          </div>
+          <div id="subtitle" aria-live="polite">
+            <p id="heard">等待声音输入</p>
+            <p id="translated">点击「开始字幕」，在这里查看双语字幕</p>
+          </div>
+        </div>
+      </section>
+      <p id="liveNotice"></p>
+      <p id="liveError" role="alert" hidden></p>
+      <section class="transcript">
+        <div class="heading">
+          <h2><svg><use href="#history" /></svg>字幕记录 <small id="total">0</small></h2>
+          <div class="exports">
+            <button id="saveSrt" disabled>导出 SRT</button>
+            <button id="saveTxt" disabled>导出 TXT</button>
+            <button id="clearLines" disabled>清空</button>
+          </div>
+        </div>
+        <p id="noLines">识别后会按时间显示每句话，关闭页面前可导出记录。</p>
+        <ol id="lines"></ol>
+      </section>
+    </main>
     <dialog id="providerDialog" aria-labelledby="providerTitle">
       <div class="heading">
         <h2 id="providerTitle">翻译引擎</h2>
@@ -178,6 +230,7 @@
         <p id="providerNotice" role="status"></p>
       </div>
       <div class="actions">
+        <button class="outline" id="manage" hidden>管理密钥</button>
         <button class="outline" id="checkConfig">重新检测</button>
         <button class="primary" id="applyProvider">确定</button>
       </div>
@@ -236,7 +289,9 @@
         Enter，每次最多 500 个字符。
       </p>
       <h3>切换翻译引擎</h3>
-      <p>点右上角的引擎名称，在本地翻译和已配置的服务之间切换。在线模式下，例句、语音和图片只会填入原文。请核对后再点「翻译」，服务商可能按用量收费。</p>
+      <p>点右上角的引擎名称，在本地翻译和已配置的服务之间切换。常规翻译选在线模式时，例句、语音和图片只会填入原文。请核对后再点「翻译」，服务商可能按用量收费。</p>
+      <h3>实时字幕</h3>
+      <p>选择音频来源和讲话语言，点击「开始字幕」。音频只在本机识别。在线字幕需单独确认，确认后会逐段发送文字并可能产生费用。停止后可导出双语 SRT 或 TXT。新一轮录音会接在上一次的记录后面。</p>
       <h3>语音输入</h3>
       <p>
         先选好你要说的语言，点击「语音输入」并允许麦克风权限。说完点击「停止」开始识别，最长 30

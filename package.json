@@ -1,10 +1,11 @@
 {
   "name": "echotranslate",
-  "version": "1.3.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Chinese-English text, voice and screenshot translator with offline models and secure Windows storage for configurable AI providers",
+  "description": "Windows bilingual live captions and text, voice and screenshot translation",
   "type": "module",
   "scripts": {
+    "desktop": "node desktop/build.mjs",
     "models": "node download.mjs",
     "start": "node server.mjs",
     "test": "node --test"

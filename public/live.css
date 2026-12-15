@@ -1,0 +1,301 @@
+.modes,
+.liveHeading,
+.stageBar,
+.exports {
+  display: flex;
+  align-items: center;
+}
+.modes {
+  margin-right: auto;
+  background: #f1f4fb;
+  padding: 4px;
+  border-radius: 13px;
+  gap: 4px;
+}
+.modes button {
+  color: #5e6983;
+  padding: 6px 15px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.modes button[aria-pressed='true'] {
+  color: var(--blue);
+  background: white;
+  box-shadow: 0 1px 5px #192e5d18;
+  font-weight: 600;
+}
+.liveHeading {
+  margin: 38px 0 24px;
+  justify-content: space-between;
+}
+.liveHeading p,
+#liveNotice,
+#noLines {
+  color: var(--soft);
+  margin-top: 8px;
+}
+#float {
+  padding: 9px 16px;
+  color: var(--blue);
+  font-size: 14px;
+}
+.liveControls {
+  padding: 18px 24px;
+  gap: 16px;
+}
+.liveControls label {
+  border: 1px solid var(--line);
+}
+.liveControls select {
+  font-size: 15px;
+  min-width: 140px;
+}
+#listen {
+  margin-left: auto;
+  min-width: 145px;
+}
+#listen.stopping {
+  color: #bc2541;
+  background: #ffedf0;
+  box-shadow: none;
+}
+.stage {
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(260px, 34vh, 395px);
+  display: flex;
+  flex-direction: column;
+  color: white;
+  background:
+    radial-gradient(ellipse at 12% 125%, #30458e 0%, transparent 63%),
+    radial-gradient(ellipse at 94% 4%, #2b3773 0%, transparent 60%), #141f41;
+}
+.stageBar {
+  padding: 21px 28px;
+  color: #d5ddfb;
+  gap: 11px;
+  font-size: 14px;
+}
+.stageBar time {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+}
+#levels {
+  margin-left: auto;
+  width: 94px;
+  height: 24px;
+}
+#lamp {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #90a0c7;
+  box-shadow: 0 0 0 4px #b2c8f41a;
+}
+#lamp.on {
+  background: #68edb6;
+  box-shadow: 0 0 0 4px #68edb61f;
+}
+#subtitle {
+  text-align: center;
+  padding: 10px 6% 58px;
+  margin: auto;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+#heard {
+  color: #c0ceed;
+  font-size: clamp(17px, 1.8vw, 24px);
+}
+#translated {
+  margin-top: 10px;
+  font-size: clamp(23px, 2.5vw, 33px);
+  font-weight: 600;
+  line-height: 1.45;
+}
+#liveNotice {
+  margin: 14px 4px 0;
+  font-size: 14px;
+}
+#liveError {
+  color: #ab2949;
+  margin: 12px 0;
+}
+.transcript {
+  margin: 30px 0 48px;
+}
+.transcript .heading {
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+#total {
+  font-size: 13px;
+  color: var(--blue);
+  background: #e7edff;
+  padding: 1px 8px;
+  border-radius: 8px;
+}
+.exports button {
+  font-size: 14px;
+  color: var(--blue);
+}
+#noLines {
+  font-size: 14px;
+  padding: 22px 12px;
+  text-align: center;
+  border: 1px dashed #d2d9ea;
+  border-radius: 14px;
+}
+#lines {
+  list-style: none;
+  padding: 0;
+}
+#lines li {
+  display: grid;
+  grid-template-columns: 62px 1fr 1fr;
+  gap: 20px;
+  padding: 16px 18px;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+#lines time {
+  font-variant-numeric: tabular-nums;
+  color: var(--soft);
+  font-size: 14px;
+}
+#lines strong {
+  font-weight: 500;
+  color: #2843b6;
+}
+body.compact {
+  background: #141f41;
+}
+.compact header,
+.compact .liveHeading,
+.compact .liveControls,
+.compact .transcript,
+.compact #liveNotice {
+  display: none;
+}
+.compact #live {
+  width: 100%;
+}
+.compact .card {
+  border: none;
+  border-radius: 0;
+}
+.compact .stage {
+  min-height: 100vh;
+}
+.compact .stageBar {
+  padding: 8px 19px;
+  gap: 9px;
+  font-size: 13px;
+}
+.compact .stageBar button {
+  color: white;
+  background: #ffffff19;
+  padding: 4px 10px;
+}
+.compact #subtitle {
+  padding: 0 15px 16px;
+}
+.compact #heard {
+  font-size: calc(var(--caption, 22px) * 0.78);
+}
+.compact #translated {
+  font-size: var(--caption, 22px);
+  margin-top: 4px;
+}
+.compact #liveError {
+  position: fixed;
+  top: 46px;
+  left: 0;
+  right: 0;
+  background: #fff2f4;
+  padding: 10px;
+  text-align: center;
+}
+@media (max-width: 930px) {
+  nav {
+    gap: 10px;
+  }
+  .modes button {
+    padding: 6px 9px;
+  }
+  #help span {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  nav {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 90px;
+    padding: 12px 0;
+    row-gap: 10px;
+  }
+  .modes {
+    order: 5;
+    width: 100%;
+  }
+  .modes button {
+    flex: 1;
+  }
+  .liveHeading {
+    margin: 22px 0 18px;
+  }
+  .liveHeading p {
+    font-size: 13px;
+  }
+  .liveControls {
+    flex-wrap: wrap;
+    padding: 12px;
+    gap: 9px;
+  }
+  .liveControls label {
+    flex: auto;
+  }
+  .liveControls select {
+    min-width: 0;
+    width: 100%;
+    font-size: 14px;
+    padding: 8px 30px 8px 9px;
+  }
+  #listen {
+    flex: 1 1 100%;
+  }
+  #lines li {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .stageBar {
+    padding: 16px 18px;
+    font-size: 13px;
+  }
+  #levels {
+    width: 56px;
+  }
+  #float {
+    padding: 7px 9px;
+  }
+}
+@media (max-width: 460px) {
+  .exports {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #float svg {
+    display: none;
+  }
+  .compact #levels {
+    display: none;
+  }
+  .compact #elapsed {
+    margin-left: auto;
+  }
+}

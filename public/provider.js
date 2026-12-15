@@ -26,7 +26,9 @@ export function setupProvider(onChange) {
           ? '检测仅在本机进行，不会调用付费接口。'
           : !selected.configured
             ? '请双击 configure.cmd 配置 ' + selected.name + ' 的 API 密钥。'
-            : '点击翻译时会将原文发送至 ' + selected.name + '，可能产生 API 费用。');
+            : ($('live').hidden ? '点击翻译时会将原文发送至 ' : '确认开始字幕后会逐段发送文字至 ') +
+              selected.name +
+              '，可能产生 API 费用。');
   }
 
   function render(selected) {

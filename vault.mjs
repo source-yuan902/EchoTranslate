@@ -6,7 +6,7 @@ import { parseEnv } from 'node:util';
 import { ConfigError, makeProfile, upsert, presets } from './profiles.mjs';
 
 // 敏感数据经匿名管道传输，不进入命令行、临时脚本或日志。
-export function windows(script, input) {
+export function windows(script, input, { showDialog = false } = {}) {
   return new Promise((resolve, reject) => {
     const fail = () =>
       reject(new ConfigError('无法处理本机配置。请确认当前 Windows 账户和 PowerShell 可用。'));
@@ -22,7 +22,8 @@ export function windows(script, input) {
         '-Command',
         "$ErrorActionPreference='Stop'; " + script,
       ],
-      { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] }
+      // Windows 会把隐藏标记应用到首个窗体。只有后台加解密需要隐藏。
+      { windowsHide: !showDialog, stdio: ['pipe', 'pipe', 'ignore'] }
     );
     let output = '';
     child.stdout.on('data', (chunk) => (output += chunk.toString('ascii')));

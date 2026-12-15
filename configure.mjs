@@ -10,7 +10,7 @@ async function configure() {
   const profiles = await loadProfiles();
   const script = await readFile(new URL('./settings.ps1', import.meta.url), 'utf8');
   const options = { presets, saved: providerInfo(profiles).filter((p) => p.configured), migrated };
-  const bytes = await windows(script, Buffer.from(JSON.stringify(options)));
+  const bytes = await windows(script, Buffer.from(JSON.stringify(options)), { showDialog: true });
   if (!bytes.length) return;
   const result = JSON.parse(bytes.toString());
   if (JSON.stringify(await loadProfiles()) !== JSON.stringify(profiles))

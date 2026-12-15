@@ -38,7 +38,7 @@ export function setupImageTranslation({ recognize, onTranslate }) {
   }
 
   async function readImage(file) {
-    if (!file || trigger.disabled || document.querySelector('dialog[open]:not(#imageDialog)')) return;
+    if (!file || !$('live').hidden || trigger.disabled || document.querySelector('dialog[open]:not(#imageDialog)')) return;
     if (!dialog.open) dialog.showModal();
     if (loading) return notify('上一张图片还在识别，结束后请重试。');
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
@@ -106,6 +106,7 @@ export function setupImageTranslation({ recognize, onTranslate }) {
   document.addEventListener('dragover', (event) => {
     if (!event.dataTransfer.types.includes('Files')) return;
     event.preventDefault();
+    if (!$('live').hidden) return;
     if (!trigger.disabled && !document.querySelector('dialog[open]:not(#imageDialog)') && !loading) document.body.classList.add('dragging');
   });
   document.addEventListener('dragleave', (event) => {
